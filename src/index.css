@@ -1,0 +1,74 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --color-ivory: #FAF8F5;
+  --color-ivory-muted: #F3F0EA;
+  --color-charcoal: #1F211F;
+  --color-charcoal-soft: #4A4D48;
+  --color-muted: #6E716B;
+  --color-hairline: #E6E2DA;
+  --color-olive: #556B50;
+  --color-olive-hover: #445740;
+  --color-olive-soft: #EBF0E9;
+  --color-olive-border: #D2DEC9;
+}
+
+@layer base {
+  html {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #FAF8F5;
+    color: #1F211F;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editorial styling for Leaflet map popups & controls */
+.leaflet-container {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #F3F0EA;
+  z-index: 10;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 10px;
+  border: 1px solid #E6E2DA;
+  box-shadow: 0 8px 24px rgba(31, 33, 31, 0.08);
+  padding: 2px;
+}
+
+.leaflet-popup-content {
+  margin: 10px 12px;
+  color: #1F211F;
+}
+
+/* Hide scrollbars on horizontal day selectors while keeping touch scroll */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

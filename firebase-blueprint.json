@@ -1,0 +1,753 @@
+{
+  "entities": {
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private user record storing verified email address, readable and writable only by the authenticated owner of that UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "householdId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "name", "householdId", "createdAt", "updatedAt"]
+    },
+    "Household": {
+      "title": "Household",
+      "description": "Shared private couple workspace strictly capped to an owner and one invited partner.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "partnerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Nullable UID once the invited partner claims the slot."
+        },
+        "partnerEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200,
+          "description": "Nullable lowercased Google email authorized by the owner."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "ownerUid", "ownerEmail", "partnerUid", "partnerEmail", "createdAt", "updatedAt"]
+    },
+    "Member": {
+      "title": "Member",
+      "description": "Display profile for one of the two members of the couple household (no PII email stored here).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "householdId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "partner"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "householdId", "name", "role", "createdAt", "updatedAt"]
+    },
+    "Preferences": {
+      "title": "Preferences",
+      "description": "Reusable travel preferences applied when creating new trips and computing daily pace alerts.",
+      "type": "object",
+      "properties": {
+        "householdId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dietary_preferences": {
+          "type": "array",
+          "description": "Bounded list (max 12) of allowed dietary tags."
+        },
+        "default_budget": {
+          "type": "number"
+        },
+        "travel_interests": {
+          "type": "array",
+          "description": "Bounded list (max 20) of allowed travel interest strings."
+        },
+        "travel_pace": {
+          "type": "string",
+          "enum": ["relajado", "equilibrado", "intenso"]
+        },
+        "accommodation_preferences": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "transport_preferences": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "householdId",
+        "dietary_preferences",
+        "default_budget",
+        "travel_interests",
+        "travel_pace",
+        "accommodation_preferences",
+        "transport_preferences",
+        "updatedAt"
+      ]
+    },
+    "Trip": {
+      "title": "Trip",
+      "description": "A planned, active, or past trip shared by the couple.",
+      "type": "object",
+      "properties": {
+        "householdId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "destination": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "start_date": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "end_date": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "travelers_count": {
+          "type": "number"
+        },
+        "budget": {
+          "type": "number"
+        },
+        "accommodation_name": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "accommodation_address": {
+          "type": "string",
+          "maxLength": 260
+        },
+        "accommodation_lat": {
+          "type": "number",
+          "description": "Nullable latitude"
+        },
+        "accommodation_lng": {
+          "type": "number",
+          "description": "Nullable longitude"
+        },
+        "transport_mode": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "cover_image": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "is_demo": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "householdId",
+        "name",
+        "destination",
+        "start_date",
+        "end_date",
+        "travelers_count",
+        "budget",
+        "accommodation_name",
+        "accommodation_address",
+        "accommodation_lat",
+        "accommodation_lng",
+        "transport_mode",
+        "description",
+        "notes",
+        "cover_image",
+        "is_demo",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Activity": {
+      "title": "Activity",
+      "description": "An itinerary activity scheduled for a specific date and time within a trip.",
+      "type": "object",
+      "properties": {
+        "trip_id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "householdId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "start_time": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^[0-9]{2}:[0-9]{2}$"
+        },
+        "duration_minutes": {
+          "type": "number"
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 260
+        },
+        "lat": {
+          "type": "number"
+        },
+        "lng": {
+          "type": "number"
+        },
+        "price": {
+          "type": "number"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["turismo", "restaurantes", "transporte", "alojamiento", "actividades", "descanso"]
+        },
+        "external_url": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "trip_id",
+        "householdId",
+        "title",
+        "description",
+        "date",
+        "start_time",
+        "duration_minutes",
+        "address",
+        "lat",
+        "lng",
+        "price",
+        "category",
+        "external_url",
+        "notes",
+        "completed",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "A reservation or ticket attached to a trip.",
+      "type": "object",
+      "properties": {
+        "trip_id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "householdId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "provider": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "category": {
+          "type": "string",
+          "enum": ["hotel", "restaurante", "vuelo", "tren", "entrada", "actividad", "otro_transporte"]
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "time": {
+          "type": "string",
+          "maxLength": 5
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 260
+        },
+        "price": {
+          "type": "number"
+        },
+        "booking_code": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "external_url": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pendiente", "confirmada", "cancelada"]
+        },
+        "attachment_url": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "attachment_name": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "trip_id",
+        "householdId",
+        "name",
+        "provider",
+        "category",
+        "date",
+        "time",
+        "address",
+        "price",
+        "booking_code",
+        "external_url",
+        "notes",
+        "status",
+        "attachment_url",
+        "attachment_name",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Place": {
+      "title": "Place",
+      "description": "A saved restaurant, cafe, or point of interest linked to a trip or the shared Explore wishlist.",
+      "type": "object",
+      "properties": {
+        "trip_id": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Nullable trip ID when saved in the general Explore wishlist."
+        },
+        "householdId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "photo_url": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 260
+        },
+        "lat": {
+          "type": "number"
+        },
+        "lng": {
+          "type": "number"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["restaurante", "cafeteria", "monumento", "mirador", "museo", "tienda", "otro"]
+        },
+        "approx_price": {
+          "type": "number"
+        },
+        "rating": {
+          "type": "number"
+        },
+        "opening_hours": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "cuisine_type": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "dietary_tags": {
+          "type": "array",
+          "description": "Bounded list (max 12) of allowed dietary tag enums."
+        },
+        "website_url": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "booking_url": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "is_demo": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "trip_id",
+        "householdId",
+        "name",
+        "photo_url",
+        "address",
+        "lat",
+        "lng",
+        "category",
+        "approx_price",
+        "rating",
+        "opening_hours",
+        "cuisine_type",
+        "dietary_tags",
+        "website_url",
+        "booking_url",
+        "notes",
+        "is_demo",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "A planned or actual budget line item for a trip.",
+      "type": "object",
+      "properties": {
+        "trip_id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "householdId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "enum": ["alojamiento", "transporte", "comida", "actividades", "entradas", "otros"]
+        },
+        "planned_amount": {
+          "type": "number"
+        },
+        "actual_amount": {
+          "type": "number"
+        },
+        "paid": {
+          "type": "boolean"
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "trip_id",
+        "householdId",
+        "title",
+        "category",
+        "planned_amount",
+        "actual_amount",
+        "paid",
+        "date",
+        "notes",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TaskItem": {
+      "title": "TaskItem",
+      "description": "A checklist item linked to a trip.",
+      "type": "object",
+      "properties": {
+        "trip_id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "householdId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "due_date": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "trip_id",
+        "householdId",
+        "title",
+        "due_date",
+        "completed",
+        "category",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Strictly self-owned private user record holding verified email."
+    },
+    "/households/{householdId}": {
+      "schema": { "$ref": "#/entities/Household" },
+      "description": "Private 2-member couple household container."
+    },
+    "/households/{householdId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/Member" },
+      "description": "Display profiles for the owner and invited partner."
+    },
+    "/households/{householdId}/preferences/{prefId}": {
+      "schema": { "$ref": "#/entities/Preferences" },
+      "description": "Shared travel preferences document (prefId = 'shared')."
+    },
+    "/households/{householdId}/trips/{tripId}": {
+      "schema": { "$ref": "#/entities/Trip" },
+      "description": "Shared trips belonging to the couple household."
+    },
+    "/households/{householdId}/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/Activity" },
+      "description": "Itinerary activities for trips in the household."
+    },
+    "/households/{householdId}/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Bookings and reservation links for trips in the household."
+    },
+    "/households/{householdId}/places/{placeId}": {
+      "schema": { "$ref": "#/entities/Place" },
+      "description": "Saved restaurants and places linked to a trip or general Explore list."
+    },
+    "/households/{householdId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Planned and actual trip expenses."
+    },
+    "/households/{householdId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/TaskItem" },
+      "description": "Trip preparation checklist items."
+    }
+  }
+}

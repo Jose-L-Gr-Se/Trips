@@ -1,0 +1,6 @@
+{
+  "name": "Our Trips",
+  "description": "Espacio privado para organizar viajes en pareja: itinerarios por días, reservas, lugares guardados, presupuesto, mapa y tareas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
